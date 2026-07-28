@@ -550,6 +550,10 @@
           const sufixoUnico=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
           docId=`${prefix}_${currentPerfil.op}_${placa}_${sufixoUnico}`;
         }
+        // Manda o ID do lançamento junto — é o que a planilha vai usar pra
+        // achar a linha certa, em vez de tentar deduzir por data+OP+veículo
+        // (isso é o que causava a 2ª saída sobrescrever a 1ª na planilha).
+        payload.LANC_ID=docId;
         const{setDoc:sd,doc:dc}=await import("https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js");
         await setDoc(doc(db,'lancamentos',docId),payload,{merge:true});
         try{const params=encodeURIComponent(JSON.stringify(payload));await fetch(WEBHOOK_URL+'?dados='+params,{method:'GET',mode:'no-cors'});}catch(we){console.warn('Webhook:',we);}
